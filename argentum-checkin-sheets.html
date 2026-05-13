@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Argentum SLEC 2026 — Check-in</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0e0e0f;
+  --surface:#18181b;
+  --surface2:#222226;
+  --border:#2e2e35;
+  --text:#f4f4f5;
+  --muted:#71717a;
+  --accent:#f97316;
+  --accent2:#fb923c;
+  --green:#4ade80;
+  --green-bg:rgba(74,222,128,.1);
+  --green-border:rgba(74,222,128,.25);
+  --red:#f87171;
+  --red-bg:rgba(248,113,113,.1);
+  --red-border:rgba(248,113,113,.25);
+  --amber:#fbbf24;
+  --amber-bg:rgba(251,191,36,.1);
+  --amber-border:rgba(251,191,36,.25);
+  --blue:#60a5fa;
+  --blue-bg:rgba(96,165,250,.1);
+  --blue-border:rgba(96,165,250,.25);
+}
+body{font-family:'Syne',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+
+/* ── SETUP ── */
+#setup{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(ellipse at 60% 0%,rgba(249,115,22,.08) 0%,transparent 60%)}
+.setup-box{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:40px;width:100%;max-width:480px}
+.setup-brand{display:flex;align-items:center;gap:10px;margin-bottom:32px}
+.brand-mark{width:32px;height:32px;background:var(--accent);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800;color:white}
+.brand-name{font-size:14px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.setup-title{font-size:26px;font-weight:800;letter-spacing:-.02em;margin-bottom:8px;line-height:1.2}
+.setup-sub{font-size:14px;color:var(--muted);line-height:1.6;margin-bottom:28px}
+.steps-box{background:var(--surface2);border-radius:12px;padding:20px;margin-bottom:24px;border:1px solid var(--border)}
+.step{display:flex;gap:12px;margin-bottom:14px;align-items:flex-start}
+.step:last-child{margin-bottom:0}
+.step-n{width:22px;height:22px;border-radius:6px;background:var(--accent);font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;color:white;flex-shrink:0;margin-top:1px}
+.step-t{font-size:13px;line-height:1.5;color:var(--text)}
+.step-t strong{color:var(--accent2)}
+.step-t a{color:var(--accent);text-decoration:none}
+.step-t a:hover{text-decoration:underline}
+.field-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:8px;display:block}
+.field-input{width:100%;background:var(--surface2);border:1.5px solid var(--border);border-radius:10px;padding:13px 16px;font-size:14px;font-family:'DM Mono',monospace;color:var(--text);outline:none;transition:border-color .15s;margin-bottom:16px}
+.field-input:focus{border-color:var(--accent)}
+.field-input::placeholder{color:var(--muted)}
+.setup-err{background:var(--red-bg);border:1px solid var(--red-border);border-radius:10px;padding:12px 14px;font-size:13px;color:var(--red);margin-bottom:14px;display:none}
+.setup-err.on{display:block}
+.primary-btn{width:100%;background:var(--accent);color:white;border:none;border-radius:10px;padding:14px;font-size:15px;font-weight:700;font-family:'Syne',sans-serif;cursor:pointer;transition:opacity .15s,transform .1s;letter-spacing:-.01em}
+.primary-btn:hover{opacity:.9}
+.primary-btn:active{transform:scale(.98)}
+.primary-btn:disabled{opacity:.4;cursor:not-allowed}
+
+/* ── APP ── */
+#app{display:none;min-height:100vh;flex-direction:column}
+
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:0 20px;display:flex;align-items:center;gap:14px;height:52px;position:sticky;top:0;z-index:100}
+.topbar-brand{display:flex;align-items:center;gap:8px;flex:1}
+.topbar-dot{width:8px;height:8px;background:var(--accent);border-radius:50%}
+.topbar-name{font-size:13px;font-weight:700;letter-spacing:.01em}
+.topbar-badge{background:rgba(74,222,128,.15);border:1px solid var(--green-border);color:var(--green);border-radius:20px;padding:3px 10px;font-size:12px;font-weight:700;font-family:'DM Mono',monospace}
+.topbar-clock{font-family:'DM Mono',monospace;font-size:12px;color:var(--muted)}
+.topbar-reset{background:none;border:1px solid var(--border);color:var(--muted);border-radius:6px;padding:4px 10px;font-size:11px;font-family:'Syne',sans-serif;cursor:pointer;font-weight:600}
+.topbar-reset:hover{border-color:var(--muted);color:var(--text)}
+
+.tabs{background:var(--surface);border-bottom:1px solid var(--border);display:flex;padding:0 8px}
+.tab{padding:12px 16px;font-size:12px;font-weight:700;letter-spacing:.03em;cursor:pointer;border-bottom:2.5px solid transparent;color:var(--muted);transition:all .15s;user-select:none;display:flex;align-items:center;gap:6px}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+.tab-icon{font-size:14px}
+
+.panel{display:none;padding:20px;max-width:540px;margin:0 auto;width:100%}
+.panel.active{display:block}
+
+/* inputs */
+.lbl{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:7px;display:block}
+.row{display:flex;gap:8px}
+input[type=email],input[type=text]{flex:1;background:var(--surface2);border:1.5px solid var(--border);border-radius:10px;padding:13px 14px;font-size:15px;font-family:'Syne',sans-serif;color:var(--text);outline:none;transition:border-color .15s;width:100%}
+input:focus{border-color:var(--accent)}
+input.err-field{border-color:var(--red)!important}
+input::placeholder{color:var(--muted)}
+.ferr{font-size:12px;color:var(--red);margin-top:4px;display:none}
+.ferr.on{display:block}
+
+.btn{background:var(--text);color:var(--bg);border:none;border-radius:10px;padding:13px 20px;font-size:14px;font-weight:700;font-family:'Syne',sans-serif;cursor:pointer;transition:opacity .15s,transform .1s;white-space:nowrap}
+.btn:hover{opacity:.85}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.3;cursor:not-allowed}
+.btn-full{width:100%;padding:15px;font-size:16px;border-radius:12px;margin-top:4px}
+.btn-outline{background:none;border:1.5px solid var(--border);color:var(--muted);border-radius:10px;padding:9px 16px;font-size:13px;font-weight:600;font-family:'Syne',sans-serif;cursor:pointer;transition:all .15s}
+.btn-outline:hover{border-color:var(--text);color:var(--text)}
+.btn-green{background:var(--green)!important;color:#000!important}
+
+/* result cards */
+.result{border-radius:14px;padding:22px;margin-top:16px;animation:up .2s ease}
+.result.ok{background:var(--green-bg);border:1px solid var(--green-border)}
+.result.err{background:var(--red-bg);border:1px solid var(--red-border)}
+.result.warn{background:var(--amber-bg);border:1px solid var(--amber-border)}
+.result.info{background:var(--blue-bg);border:1px solid var(--blue-border)}
+.r-icon{font-size:36px;display:block;margin-bottom:10px}
+.r-name{font-size:22px;font-weight:800;letter-spacing:-.02em;margin-bottom:4px}
+.r-name.ok{color:var(--green)}
+.r-name.err{color:var(--red)}
+.r-name.warn{color:var(--amber)}
+.r-name.info{color:var(--blue)}
+.r-sub{font-size:12px;color:var(--muted);font-family:'DM Mono',monospace;margin-bottom:10px}
+.r-msg{font-size:13px;font-weight:600}
+.r-msg.ok{color:var(--green)}
+.r-msg.err{color:var(--red)}
+.r-msg.warn{color:var(--amber)}
+.r-msg.info{color:var(--blue)}
+.r-actions{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+
+/* loading */
+.loading{display:none;align-items:center;gap:10px;padding:16px 0;color:var(--muted);font-size:13px}
+.loading.on{display:flex}
+.spin{width:18px;height:18px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;flex-shrink:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pop{0%{transform:scale(.8);opacity:0}100%{transform:scale(1);opacity:1}}
+@keyframes scanline{0%{top:0}100%{top:100%}}
+
+/* kiosk */
+.kiosk-hero{text-align:center;padding:28px 0 20px}
+.kiosk-hero h2{font-size:32px;font-weight:800;letter-spacing:-.03em;margin-bottom:6px}
+.kiosk-hero p{font-size:14px;color:var(--muted)}
+.search-wrap{position:relative;margin-bottom:8px}
+.search-wrap input{font-size:18px;padding:16px 44px 16px 18px;border-radius:14px;border:2px solid var(--border)}
+.search-wrap input:focus{border-color:var(--accent)}
+.search-x{position:absolute;right:14px;top:50%;transform:translateY(-50%);background:none;border:none;font-size:20px;cursor:pointer;color:var(--muted);line-height:1;padding:4px}
+.search-hint{font-size:13px;color:var(--muted);text-align:center;margin-bottom:14px}
+.results-list{display:flex;flex-direction:column;gap:8px}
+.c-card{background:var(--surface);border:1.5px solid var(--border);border-radius:12px;padding:14px 16px;cursor:pointer;display:flex;align-items:center;gap:12px;transition:border-color .15s;animation:up .15s ease}
+.c-card:hover{border-color:var(--accent)}
+.c-av{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:white;flex-shrink:0}
+.c-info{flex:1}
+.c-name{font-size:15px;font-weight:700}
+.c-email{font-size:11px;color:var(--muted);font-family:'DM Mono',monospace;margin-top:2px}
+.c-badge{font-size:10px;font-weight:700;padding:3px 8px;border-radius:20px;flex-shrink:0;text-transform:uppercase;letter-spacing:.04em}
+.c-badge.reg{background:var(--blue-bg);color:var(--blue);border:1px solid var(--blue-border)}
+.c-badge.done{background:var(--green-bg);color:var(--green);border:1px solid var(--green-border)}
+
+/* confirm */
+.confirm{display:none;text-align:center;padding:20px 0;animation:up .2s ease}
+.confirm.on{display:block}
+.conf-av{width:88px;height:88px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:800;color:white;margin:0 auto 18px}
+.conf-name{font-size:28px;font-weight:800;letter-spacing:-.02em;margin-bottom:6px}
+.conf-email{font-size:12px;color:var(--muted);font-family:'DM Mono',monospace;margin-bottom:24px}
+.conf-btn{background:var(--green);color:#000;border:none;border-radius:14px;padding:16px 40px;font-size:17px;font-weight:800;font-family:'Syne',sans-serif;cursor:pointer;width:100%;max-width:300px;margin:0 auto;display:block;transition:opacity .15s;letter-spacing:-.01em}
+.conf-btn:hover{opacity:.9}
+.conf-btn:disabled{opacity:.4;cursor:not-allowed}
+.conf-back{margin-top:12px;font-size:13px;color:var(--muted);cursor:pointer;background:none;border:none;font-family:'Syne',sans-serif;display:block;margin-left:auto;margin-right:auto;font-weight:600}
+.conf-back:hover{color:var(--text)}
+
+/* kiosk success */
+.ksuccess{display:none;text-align:center;padding:32px 0;animation:up .25s ease}
+.ksuccess.on{display:block}
+.ks-circle{width:100px;height:100px;border-radius:50%;background:var(--green-bg);border:2px solid var(--green-border);display:flex;align-items:center;justify-content:center;font-size:44px;margin:0 auto 20px;animation:pop .4s cubic-bezier(.34,1.56,.64,1)}
+.ksuccess h2{font-size:30px;font-weight:800;letter-spacing:-.02em;color:var(--green);margin-bottom:6px}
+.ksuccess p{font-size:14px;color:var(--muted);margin-bottom:24px}
+
+/* walk-in */
+.wi-hero{text-align:center;padding:20px 0 16px}
+.wi-hero h2{font-size:22px;font-weight:800;letter-spacing:-.02em;margin-bottom:4px}
+.wi-hero p{font-size:13px;color:var(--muted)}
+.name-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.wi-success{display:none;text-align:center;padding:28px 0;animation:up .25s ease}
+.wi-success.on{display:block}
+.new-tag{display:inline-block;background:var(--blue-bg);color:var(--blue);border:1px solid var(--blue-border);border-radius:20px;padding:4px 12px;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;margin-bottom:14px}
+
+/* counter bar */
+.cbar{display:flex;gap:1px;background:var(--border);border-top:1px solid var(--border);position:fixed;bottom:0;left:0;right:0;z-index:99}
+.cbar-cell{flex:1;background:var(--surface);padding:10px 0;text-align:center}
+.cbar-num{font-size:20px;font-weight:800;font-family:'DM Mono',monospace;letter-spacing:-.02em}
+.cbar-num.g{color:var(--green)}
+.cbar-num.b{color:var(--blue)}
+.cbar-label{font-size:9px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);margin-top:1px;font-weight:700}
+
+/* log */
+.log-wrap{padding:0 20px 100px;max-width:540px;margin:0 auto}
+.log-hdr{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-bottom:8px;padding-top:4px}
+.log-list{list-style:none;display:flex;flex-direction:column;gap:5px}
+.log-item{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px 12px;display:flex;align-items:center;gap:8px;font-size:12px;animation:up .15s ease}
+.ldot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.ldot.g{background:var(--green)}
+.ldot.r{background:var(--red)}
+.ldot.a{background:var(--amber)}
+.ldot.b{background:var(--blue)}
+.lname{font-weight:700;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lmode{font-size:10px;color:var(--muted);background:var(--surface2);border-radius:4px;padding:2px 6px;flex-shrink:0;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.ltime{font-family:'DM Mono',monospace;font-size:11px;color:var(--muted);flex-shrink:0}
+</style>
+</head>
+<body>
+
+<!-- ══ SETUP ══ -->
+<div id="setup">
+  <div class="setup-box">
+    <div class="setup-brand">
+      <div class="brand-mark">A</div>
+      <div class="brand-name">Argentum SLEC 2026</div>
+    </div>
+    <div class="setup-title">Event Check-in Setup</div>
+    <p class="setup-sub">Connect your Google Sheet to get started. You'll need a Google Sheets API key — takes about 2 minutes.</p>
+
+    <div class="steps-box">
+      <div class="step">
+        <div class="step-n">1</div>
+        <div class="step-t">Go to <a href="https://console.cloud.google.com/apis/credentials" target="_blank">console.cloud.google.com/apis/credentials</a> → <strong>Create Credentials → API Key</strong></div>
+      </div>
+      <div class="step">
+        <div class="step-n">2</div>
+        <div class="step-t">In the API key settings, restrict it to <strong>Google Sheets API</strong> only</div>
+      </div>
+      <div class="step">
+        <div class="step-n">3</div>
+        <div class="step-t">Make sure your Google Sheet is set to <strong>"Anyone with link can view"</strong> (Share → change access)</div>
+      </div>
+      <div class="step">
+        <div class="step-n">4</div>
+        <div class="step-t">Paste your API key and Sheet ID below. Your Sheet ID is: <strong style="font-family:'DM Mono',monospace;font-size:12px">18FxZmEIb38ff2HQmgmcqi7OikiYtG6GEaZx6vgfX8Ek</strong></div>
+      </div>
+    </div>
+
+    <label class="field-label">Google Sheets API Key</label>
+    <input class="field-input" type="password" id="api-key" placeholder="AIzaSy..."/>
+
+    <label class="field-label">Sheet ID (pre-filled)</label>
+    <input class="field-input" type="text" id="sheet-id" value="18FxZmEIb38ff2HQmgmcqi7OikiYtG6GEaZx6vgfX8Ek"/>
+
+    <label class="field-label">Sheet Tab Name</label>
+    <input class="field-input" type="text" id="sheet-tab" value="Sheet1" placeholder="Sheet1"/>
+
+    <div class="setup-err" id="setup-err"></div>
+    <button class="primary-btn" id="connect-btn" onclick="connect()">Connect &amp; Launch →</button>
+  </div>
+</div>
+
+<!-- ══ APP ══ -->
+<div id="app" style="display:none;flex-direction:column">
+
+  <div class="topbar">
+    <div class="topbar-brand">
+      <div class="topbar-dot"></div>
+      <span class="topbar-name">Argentum SLEC 2026</span>
+    </div>
+    <span class="topbar-badge" id="hdr-count">0 in</span>
+    <span class="topbar-clock" id="hdr-clock"></span>
+    <button class="topbar-reset" onclick="resetToSetup()">⚙ Change</button>
+  </div>
+
+  <div class="tabs">
+    <div class="tab active" id="tab-staff" onclick="switchTab('staff')"><span class="tab-icon">🔍</span> Staff / Scan</div>
+    <div class="tab" id="tab-kiosk" onclick="switchTab('kiosk')"><span class="tab-icon">👤</span> Walk-up</div>
+    <div class="tab" id="tab-walkin" onclick="switchTab('walkin')"><span class="tab-icon">➕</span> Walk-in</div>
+  </div>
+
+  <!-- STAFF -->
+  <div class="panel active" id="panel-staff">
+    <label class="lbl" style="margin-top:4px">Scan QR or type email</label>
+    <div class="row">
+      <input type="email" id="staff-email" placeholder="attendee@company.com" autocomplete="off" autocorrect="off" autocapitalize="off"/>
+      <button class="btn" id="scan-btn" onclick="startScan()" style="padding:13px 15px;font-size:20px;background:var(--accent);color:white" title="Scan QR">&#128247;</button>
+      <button class="btn" id="staff-btn" onclick="staffCheckin()">Check in</button>
+    </div>
+    <div id="scanner-wrap" style="display:none;margin-top:16px">
+      <div style="position:relative;border-radius:14px;overflow:hidden;background:#000;width:100%;aspect-ratio:4/3;max-height:300px">
+        <video id="scanner-video" autoplay playsinline muted style="width:100%;height:100%;object-fit:cover;display:block"></video>
+        <canvas id="scanner-canvas" style="display:none"></canvas>
+        <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none">
+          <div style="width:200px;height:200px;position:relative">
+            <div style="position:absolute;inset:0;border:2px solid rgba(249,115,22,.5);border-radius:12px;box-shadow:0 0 0 2000px rgba(0,0,0,.5)"></div>
+            <div style="position:absolute;top:0;left:0;width:22px;height:22px;border-top:3px solid #f97316;border-left:3px solid #f97316;border-radius:4px 0 0 0"></div>
+            <div style="position:absolute;top:0;right:0;width:22px;height:22px;border-top:3px solid #f97316;border-right:3px solid #f97316;border-radius:0 4px 0 0"></div>
+            <div style="position:absolute;bottom:0;left:0;width:22px;height:22px;border-bottom:3px solid #f97316;border-left:3px solid #f97316;border-radius:0 0 0 4px"></div>
+            <div style="position:absolute;bottom:0;right:0;width:22px;height:22px;border-bottom:3px solid #f97316;border-right:3px solid #f97316;border-radius:0 0 4px 0"></div>
+            <div id="scan-line" style="position:absolute;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,#f97316,transparent);top:0;animation:scanline 2s linear infinite"></div>
+          </div>
+        </div>
+        <button onclick="stopScan()" style="position:absolute;top:10px;right:10px;background:rgba(0,0,0,.7);border:none;color:white;border-radius:50%;width:34px;height:34px;font-size:18px;cursor:pointer;z-index:10">x</button>
+      </div>
+      <p style="font-size:12px;color:var(--muted);text-align:center;margin-top:10px">Point camera at the attendee's QR code</p>
+    </div>
+    <div class="loading" id="staff-load"><div class="spin"></div><span id="staff-load-msg">Looking up...</span></div>
+    <div id="staff-result"></div>
+  </div>
+
+  <!-- KIOSK -->
+  <div class="panel" id="panel-kiosk">
+    <div id="kv-search">
+      <div class="kiosk-hero"><h2>Welcome! 👋</h2><p>Type your name to check in</p></div>
+      <div class="search-wrap">
+        <input type="text" id="kiosk-input" placeholder="First or last name…" autocomplete="off" autocorrect="off" oninput="onKioskType(this.value)"/>
+        <button class="search-x" onclick="clearKiosk()">×</button>
+      </div>
+      <p class="search-hint" id="kiosk-hint">Start typing to find your name</p>
+      <div class="results-list" id="kiosk-results"></div>
+    </div>
+    <div class="confirm" id="kv-confirm">
+      <div class="conf-av" id="conf-av"></div>
+      <div class="conf-name" id="conf-name"></div>
+      <div class="conf-email" id="conf-email"></div>
+      <button class="conf-btn" id="conf-btn" onclick="confirmCheckin()">✓ That's me — Check in</button>
+      <button class="conf-back" onclick="backToSearch()">← Not me, go back</button>
+      <div class="loading" id="conf-load" style="justify-content:center;margin-top:12px"><div class="spin"></div>Checking you in…</div>
+    </div>
+    <div class="ksuccess" id="kv-success">
+      <div class="ks-circle">✓</div>
+      <h2 id="ks-name"></h2>
+      <p>You're checked in! Enjoy the event.</p>
+      <button class="btn" onclick="resetKiosk()" style="margin:0 auto;display:block;padding:13px 32px">Done</button>
+    </div>
+  </div>
+
+  <!-- WALK-IN -->
+  <div class="panel" id="panel-walkin">
+    <div id="wi-form">
+      <div class="wi-hero"><h2>Walk-in Registration ➕</h2><p>Not pre-registered? We'll get you set up.</p></div>
+      <div class="name-grid">
+        <div>
+          <label class="lbl">First name</label>
+          <input type="text" id="wi-first" placeholder="Jane" autocomplete="given-name"/>
+          <div class="ferr" id="wi-first-err">Required</div>
+        </div>
+        <div>
+          <label class="lbl">Last name</label>
+          <input type="text" id="wi-last" placeholder="Smith" autocomplete="family-name"/>
+          <div class="ferr" id="wi-last-err">Required</div>
+        </div>
+      </div>
+      <label class="lbl">Email</label>
+      <input type="email" id="wi-email" placeholder="jane@company.com" style="margin-bottom:4px" autocomplete="email"/>
+      <div class="ferr" id="wi-email-err">Valid email required</div>
+      <div class="loading" id="wi-load" style="margin-top:8px"><div class="spin"></div><span id="wi-load-msg">Working…</span></div>
+      <div id="wi-result"></div>
+      <button class="btn btn-full" id="wi-btn" onclick="walkinSubmit()">Register &amp; Check in →</button>
+    </div>
+    <div class="wi-success" id="wi-success-view">
+      <div class="ks-circle" style="width:80px;height:80px;font-size:36px;margin-bottom:14px">✓</div>
+      <div class="new-tag" id="wi-new-tag">New registration</div>
+      <h2 id="wi-sname" style="font-size:24px;font-weight:800;letter-spacing:-.02em;color:var(--green);margin-bottom:4px"></h2>
+      <p id="wi-semail" style="font-size:12px;color:var(--muted);font-family:'DM Mono',monospace;margin-bottom:14px"></p>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:20px">Registered &amp; checked in. Row added to Google Sheet.</p>
+      <button class="btn" onclick="resetWalkin()" style="margin:0 auto;display:block;padding:13px 32px">Done — Next</button>
+    </div>
+  </div>
+
+  <!-- LOG -->
+  <div class="log-wrap">
+    <div class="log-hdr">Recent activity</div>
+    <ul class="log-list" id="log-list"></ul>
+  </div>
+
+  <!-- COUNTER BAR -->
+  <div class="cbar">
+    <div class="cbar-cell"><div class="cbar-num g" id="cnt-in">0</div><div class="cbar-label">Checked in</div></div>
+    <div class="cbar-cell"><div class="cbar-num b" id="cnt-wi">0</div><div class="cbar-label">Walk-ins</div></div>
+    <div class="cbar-cell"><div class="cbar-num" id="cnt-nf">0</div><div class="cbar-label">Not found</div></div>
+    <div class="cbar-cell"><div class="cbar-num" id="cnt-dup">0</div><div class="cbar-label">Already in</div></div>
+  </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+<script>
+// ══ CONFIG ══
+let API_KEY = '';
+let SHEET_ID = '';
+let SHEET_TAB = 'Sheet1';
+let sheetData = []; // in-memory cache: [{row, firstName, lastName, email, checkedIn, checkInTime, ...}]
+let counts = {in:0, wi:0, nf:0, dup:0};
+let pendingContact = null;
+let searchTimer = null;
+let scanInterval = null, scanStream = null, scanActive = false;
+
+// Column indices (0-based) — matches your sheet: First Name, Last Name, Email, Checked In, Check-in Time, Company, Registration Type, Sponsor Invite, Status
+const COL = { first:0, last:1, email:2, checkedIn:3, checkInTime:4 };
+
+// ══ SETUP ══
+document.getElementById('api-key').addEventListener('keydown', e => { if(e.key==='Enter') connect(); });
+
+async function connect() {
+  const key = document.getElementById('api-key').value.trim();
+  const sid = document.getElementById('sheet-id').value.trim();
+  const tab = document.getElementById('sheet-tab').value.trim() || 'Sheet1';
+  const errEl = document.getElementById('setup-err');
+  errEl.classList.remove('on');
+
+  if (!key) { showSetupErr('Please enter your Google Sheets API key.'); return; }
+  if (!sid) { showSetupErr('Please enter the Sheet ID.'); return; }
+
+  document.getElementById('connect-btn').disabled = true;
+  document.getElementById('connect-btn').textContent = 'Connecting…';
+
+  try {
+    API_KEY = key; SHEET_ID = sid; SHEET_TAB = tab;
+    await loadSheetData();
+    document.getElementById('setup').style.display = 'none';
+    document.getElementById('app').style.display = 'flex';
+    startClock();
+    setTimeout(() => document.getElementById('staff-email').focus(), 200);
+  } catch(e) {
+    showSetupErr(e.message);
+    document.getElementById('connect-btn').disabled = false;
+    document.getElementById('connect-btn').textContent = 'Connect & Launch →';
+  }
+}
+
+function showSetupErr(msg) {
+  const el = document.getElementById('setup-err');
+  el.textContent = msg;
+  el.classList.add('on');
+}
+
+// ══ SHEETS API ══
+async function loadSheetData() {
+  const url = `https://sheets.googleapis.com/v4/spreadsheets/${SHEET_ID}/values/${encodeURIComponent(SHEET_TAB)}!A:I?key=${API_KEY}`;
+  const r = await fetch(url);
+  if (r.status === 403) throw new Error('API key denied. Check the key is valid and the sheet is set to "Anyone with link can view".');
+  if (r.status === 404) throw new Error('Sheet not found. Check the Sheet ID and tab name.');
+  if (!r.ok) throw new Error(`Google Sheets error ${r.status}`);
+  const d = await r.json();
+  const rows = d.values || [];
+  // Skip header row (row 0)
+  sheetData = rows.slice(1).map((row, i) => ({
+    rowIndex: i + 2, // 1-based row in sheet, +1 for header
+    firstName: (row[COL.first] || '').trim(),
+    lastName:  (row[COL.last]  || '').trim(),
+    email:     (row[COL.email] || '').trim().toLowerCase(),
+    checkedIn: (row[COL.checkedIn] || '').trim().toLowerCase() === 'yes',
+    checkInTime: row[COL.checkInTime] || ''
+  }));
+}
+
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzkmc9Q_Erk4obsbngKoyhEBvtbNO7pKRMe1VRpMmAaHA5-QMpm-SXMuTb64ExavOrCiA/exec';
+
+async function scriptPost(payload) {
+  const r = await fetch(SCRIPT_URL, {
+    method: 'POST',
+    mode: 'no-cors',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  });
+  // no-cors means we can't read the response, but if no exception = success
+}
+
+async function markCheckedIn(rowIndex) {
+  await scriptPost({ action: 'checkin', row: rowIndex });
+  // Update local cache
+  const item = sheetData.find(x => x.rowIndex === rowIndex);
+  if (item) { item.checkedIn = true; item.checkInTime = nowFull(); }
+}
+
+async function appendRow(first, last, email) {
+  await scriptPost({ action: 'append', first, last, email });
+  // Add to local cache
+  const newRow = { rowIndex: sheetData.length + 2, firstName: first, lastName: last, email: email.toLowerCase(), checkedIn: true, checkInTime: nowFull() };
+  sheetData.push(newRow);
+  return newRow;
+}
+
+// ══ LOOKUP HELPERS ══
+function findByEmail(email) {
+  const e = email.toLowerCase().trim();
+  return sheetData.find(x => x.email === e) || null;
+}
+
+function searchByName(query) {
+  const q = query.toLowerCase().trim();
+  return sheetData.filter(x =>
+    x.firstName.toLowerCase().includes(q) ||
+    x.lastName.toLowerCase().includes(q) ||
+    (x.firstName + ' ' + x.lastName).toLowerCase().includes(q)
+  ).slice(0, 6);
+}
+
+function fullName(item) {
+  return [item.firstName, item.lastName].filter(Boolean).join(' ') || item.email;
+}
+
+// ══ CLOCK ══
+function startClock() {
+  const tick = () => { document.getElementById('hdr-clock').textContent = new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}); };
+  tick(); setInterval(tick, 1000);
+}
+
+// ══ TABS ══
+function switchTab(tab) {
+  if (tab !== 'staff') stopScan();
+  ['staff','kiosk','walkin'].forEach(t => {
+    document.getElementById('tab-'+t).classList.toggle('active', t===tab);
+    document.getElementById('panel-'+t).classList.toggle('active', t===tab);
+  });
+  if(tab==='staff') setTimeout(()=>document.getElementById('staff-email').focus(),100);
+  else if(tab==='kiosk') setTimeout(()=>document.getElementById('kiosk-input').focus(),100);
+  else if(tab==='walkin') setTimeout(()=>document.getElementById('wi-first').focus(),100);
+}
+
+// ══ CAMERA SCANNER ══
+async function startScan() {
+  if (scanActive) return;
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({video: {facingMode: 'environment', width: {ideal: 1280}}});
+    scanStream = stream;
+    const video = document.getElementById('scanner-video');
+    video.srcObject = stream;
+    await video.play();
+    document.getElementById('scanner-wrap').style.display = 'block';
+    scanActive = true;
+    document.getElementById('scan-btn').innerHTML = '&#9209;';
+    document.getElementById('scan-btn').title = 'Stop scanning';
+    scanInterval = setInterval(scanFrame, 150);
+  } catch(e) {
+    alert('Camera access denied. Please allow camera access in your browser settings and try again.');
+  }
+}
+function stopScan() {
+  if (scanInterval) { clearInterval(scanInterval); scanInterval = null; }
+  if (scanStream) { scanStream.getTracks().forEach(t => t.stop()); scanStream = null; }
+  document.getElementById('scanner-wrap').style.display = 'none';
+  const btn = document.getElementById('scan-btn');
+  if (btn) { btn.innerHTML = '&#128247;'; btn.title = 'Scan QR'; }
+  scanActive = false;
+}
+function scanFrame() {
+  const video = document.getElementById('scanner-video');
+  const canvas = document.getElementById('scanner-canvas');
+  if (!video || video.readyState !== video.HAVE_ENOUGH_DATA) return;
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+  const ctx = canvas.getContext('2d');
+  ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+  const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  if (typeof jsQR === 'undefined') return;
+  const code = jsQR(imageData.data, imageData.width, imageData.height, {inversionAttempts: 'dontInvert'});
+  if (code && code.data) {
+    let detected = code.data.trim();
+    // Handle URL-encoded QR (e.g. https://site.com?email=jane@co.com)
+    try { const u = new URL(detected); const ep = u.searchParams.get('email'); if (ep) detected = ep; } catch(e) {}
+    if (detected.includes('@')) {
+      stopScan();
+      document.getElementById('staff-email').value = detected;
+      document.getElementById('staff-email').style.borderColor = 'var(--green)';
+      setTimeout(() => { document.getElementById('staff-email').style.borderColor = ''; }, 1000);
+      staffCheckin();
+    }
+  }
+}
+
+// ══ STAFF CHECK-IN ══
+document.getElementById('staff-email').addEventListener('keydown', e => { if(e.key==='Enter') staffCheckin(); });
+let lastPaste = Date.now();
+document.getElementById('staff-email').addEventListener('input', () => {
+  const now = Date.now();
+  if(now - lastPaste < 120) { setTimeout(()=>{ if(document.getElementById('staff-email').value.includes('@')) staffCheckin(); },250); }
+  lastPaste = now;
+});
+
+async function staffCheckin() {
+  const email = document.getElementById('staff-email').value.trim().toLowerCase();
+  if(!email || !email.includes('@')) { showStaffResult('err','⚠️','Invalid email',email,'Enter a valid email address.'); return; }
+  setStaffLoad(true);
+  try {
+    // Refresh data silently for latest state
+    await loadSheetData();
+    const item = findByEmail(email);
+    if(!item) {
+      counts.nf++; updateCounts(); addLog('r', email, '', 'Not registered', 'Scan');
+      showStaffResult('err','❌','Not registered', email, 'Not found in the attendance sheet.');
+    } else if(item.checkedIn) {
+      const name = fullName(item);
+      counts.dup++; updateCounts(); addLog('a', name, item.email, 'Already in', 'Scan');
+      showStaffResult('warn','⚠️', name, item.email, `Already checked in at ${item.checkInTime || 'earlier'}.`);
+    } else {
+      await markCheckedIn(item.rowIndex);
+      const name = fullName(item);
+      counts.in++; updateCounts(); addLog('g', name, item.email, 'Checked in', 'Scan');
+      showStaffResult('ok','✓', name, item.email, `Checked in at ${nowTime()}`);
+    }
+  } catch(e) { showStaffResult('err','⚠️','Error', email, e.message); }
+  setStaffLoad(false);
+}
+
+function setStaffLoad(on) {
+  document.getElementById('staff-load').classList.toggle('on', on);
+  document.getElementById('staff-btn').disabled = on;
+  if(!on) document.getElementById('staff-email').focus();
+}
+
+function showStaffResult(type, icon, name, email, msg) {
+  document.getElementById('staff-result').innerHTML = `
+    <div class="result ${type}">
+      <span class="r-icon">${icon}</span>
+      <div class="r-name ${type}">${name}</div>
+      <div class="r-sub">${email}</div>
+      <div class="r-msg ${type}">${msg}</div>
+      <div class="r-actions"><button class="btn-outline" onclick="resetStaff()">Next →</button></div>
+    </div>`;
+}
+function resetStaff() {
+  document.getElementById('staff-email').value = '';
+  document.getElementById('staff-result').innerHTML = '';
+  document.getElementById('staff-email').focus();
+}
+
+// ══ KIOSK ══
+function onKioskType(val) {
+  clearTimeout(searchTimer);
+  const hint = document.getElementById('kiosk-hint');
+  const list = document.getElementById('kiosk-results');
+  if(val.length < 2) { list.innerHTML=''; hint.textContent='Start typing to find your name'; return; }
+  hint.textContent = 'Searching…';
+  searchTimer = setTimeout(() => {
+    const results = searchByName(val);
+    if(!results.length) { hint.textContent='No matches — try a different spelling or use Walk-in tab'; list.innerHTML=''; return; }
+    hint.textContent = `${results.length} match${results.length>1?'es':''} — tap your name`;
+    list.innerHTML = '';
+    results.forEach(item => {
+      const initials = ((item.firstName[0]||'?') + (item.lastName[0]||'?')).toUpperCase();
+      const div = document.createElement('div');
+      div.className = 'c-card';
+      div.innerHTML = `
+        <div class="c-av">${initials}</div>
+        <div class="c-info">
+          <div class="c-name">${item.firstName} ${item.lastName}</div>
+          <div class="c-email">${item.email}</div>
+        </div>
+        <span class="c-badge ${item.checkedIn?'done':'reg'}">${item.checkedIn?'Already in':'Registered'}</span>`;
+      div.onclick = () => selectContact(item);
+      list.appendChild(div);
+    });
+  }, 300);
+}
+
+function selectContact(item) {
+  pendingContact = item;
+  const initials = ((item.firstName[0]||'?')+(item.lastName[0]||'?')).toUpperCase();
+  document.getElementById('conf-av').textContent = initials;
+  document.getElementById('conf-name').textContent = fullName(item);
+  document.getElementById('conf-email').textContent = item.email;
+  document.getElementById('kv-search').style.display='none';
+  document.getElementById('kv-confirm').classList.add('on');
+  document.getElementById('kv-success').classList.remove('on');
+}
+
+async function confirmCheckin() {
+  if(!pendingContact) return;
+  document.getElementById('conf-btn').disabled = true;
+  document.getElementById('conf-load').classList.add('on');
+  try {
+    const name = fullName(pendingContact);
+    if(pendingContact.checkedIn) {
+      counts.dup++; updateCounts(); addLog('a', name, pendingContact.email, 'Already in', 'Kiosk');
+    } else {
+      await markCheckedIn(pendingContact.rowIndex);
+      counts.in++; updateCounts(); addLog('g', name, pendingContact.email, 'Checked in', 'Kiosk');
+    }
+    document.getElementById('ks-name').textContent = pendingContact.firstName + '!';
+    document.getElementById('kv-confirm').classList.remove('on');
+    document.getElementById('kv-success').classList.add('on');
+    setTimeout(resetKiosk, 5000);
+  } catch(e) { alert('Error — ask staff for help: ' + e.message); backToSearch(); }
+  document.getElementById('conf-load').classList.remove('on');
+  document.getElementById('conf-btn').disabled = false;
+}
+
+function backToSearch() { pendingContact=null; document.getElementById('kv-confirm').classList.remove('on'); document.getElementById('kv-search').style.display=''; }
+function clearKiosk() { document.getElementById('kiosk-input').value=''; document.getElementById('kiosk-results').innerHTML=''; document.getElementById('kiosk-hint').textContent='Start typing to find your name'; document.getElementById('kiosk-input').focus(); }
+function resetKiosk() { pendingContact=null; clearKiosk(); document.getElementById('kv-confirm').classList.remove('on'); document.getElementById('kv-success').classList.remove('on'); document.getElementById('kv-search').style.display=''; }
+
+// ══ WALK-IN ══
+['wi-first','wi-last','wi-email'].forEach(id => {
+  document.getElementById(id).addEventListener('keydown', e => { if(e.key==='Enter') walkinSubmit(); });
+});
+
+async function walkinSubmit() {
+  const first = document.getElementById('wi-first').value.trim();
+  const last  = document.getElementById('wi-last').value.trim();
+  const email = document.getElementById('wi-email').value.trim().toLowerCase();
+  let valid = true;
+  ['wi-first','wi-last','wi-email'].forEach(id => {
+    document.getElementById(id).classList.remove('err-field');
+    document.getElementById(id+'-err').classList.remove('on');
+  });
+  if(!first) { document.getElementById('wi-first').classList.add('err-field'); document.getElementById('wi-first-err').classList.add('on'); valid=false; }
+  if(!last)  { document.getElementById('wi-last').classList.add('err-field');  document.getElementById('wi-last-err').classList.add('on');  valid=false; }
+  if(!email||!email.includes('@')||!email.includes('.')) { document.getElementById('wi-email').classList.add('err-field'); document.getElementById('wi-email-err').classList.add('on'); valid=false; }
+  if(!valid) return;
+
+  setWiLoad(true, 'Checking existing records…');
+  document.getElementById('wi-result').innerHTML = '';
+
+  try {
+    await loadSheetData();
+    const existing = findByEmail(email);
+    if(existing) {
+      if(existing.checkedIn) {
+        counts.dup++; updateCounts();
+        addLog('a', fullName(existing), existing.email, 'Already in', 'Walk-in');
+        setWiLoad(false);
+        document.getElementById('wi-result').innerHTML = `
+          <div class="result warn">
+            <span class="r-icon">⚠️</span>
+            <div class="r-name warn">${fullName(existing)}</div>
+            <div class="r-sub">${existing.email}</div>
+            <div class="r-msg warn">Already checked in — they're in the sheet!</div>
+            <div class="r-actions"><button class="btn-outline" onclick="resetWalkin()">Next person</button></div>
+          </div>`;
+      } else {
+        setWiLoad(true, 'Found — marking attended…');
+        await markCheckedIn(existing.rowIndex);
+        counts.in++; updateCounts();
+        addLog('g', fullName(existing), existing.email, 'Checked in (existing)', 'Walk-in');
+        setWiLoad(false);
+        showWiSuccess(fullName(existing), existing.email, false);
+      }
+      return;
+    }
+    setWiLoad(true, 'Adding new row to sheet…');
+    await appendRow(first, last, email);
+    counts.in++; counts.wi++; updateCounts();
+    addLog('b', `${first} ${last}`, email, 'New walk-in', 'Walk-in');
+    setWiLoad(false);
+    showWiSuccess(`${first} ${last}`, email, true);
+  } catch(e) {
+    setWiLoad(false);
+    document.getElementById('wi-result').innerHTML = `<div class="result err"><span class="r-icon">⚠️</span><div class="r-name err">Error</div><div class="r-msg err">${e.message}</div><div class="r-actions"><button class="btn-outline" onclick="document.getElementById('wi-result').innerHTML=''">Try again</button></div></div>`;
+  }
+}
+
+function setWiLoad(on, msg='') {
+  document.getElementById('wi-load').classList.toggle('on', on);
+  document.getElementById('wi-btn').disabled = on;
+  if(msg) document.getElementById('wi-load-msg').textContent = msg;
+}
+
+function showWiSuccess(name, email, isNew) {
+  document.getElementById('wi-sname').textContent = name;
+  document.getElementById('wi-semail').textContent = email;
+  document.getElementById('wi-new-tag').style.display = isNew ? 'inline-block' : 'none';
+  document.getElementById('wi-form').style.display = 'none';
+  document.getElementById('wi-success-view').classList.add('on');
+  setTimeout(resetWalkin, 8000);
+}
+
+function resetWalkin() {
+  ['wi-first','wi-last','wi-email'].forEach(id => {
+    document.getElementById(id).value='';
+    document.getElementById(id).classList.remove('err-field');
+    document.getElementById(id+'-err').classList.remove('on');
+  });
+  document.getElementById('wi-result').innerHTML = '';
+  document.getElementById('wi-success-view').classList.remove('on');
+  document.getElementById('wi-form').style.display = '';
+  setTimeout(()=>document.getElementById('wi-first').focus(),100);
+}
+
+// ══ MISC ══
+function updateCounts() {
+  document.getElementById('cnt-in').textContent = counts.in;
+  document.getElementById('cnt-wi').textContent = counts.wi;
+  document.getElementById('cnt-nf').textContent = counts.nf;
+  document.getElementById('cnt-dup').textContent = counts.dup;
+  document.getElementById('hdr-count').textContent = counts.in + ' in';
+}
+
+function addLog(dot, name, email, status, mode) {
+  const li = document.createElement('li');
+  li.className = 'log-item';
+  li.innerHTML = `<span class="ldot ${dot}"></span><span class="lname">${name}</span><span class="lmode">${mode}</span><span class="ltime">${nowTime()}</span>`;
+  const list = document.getElementById('log-list');
+  list.insertBefore(li, list.firstChild);
+  if(list.children.length > 30) list.removeChild(list.lastChild);
+}
+
+function nowTime() { return new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}); }
+function nowFull() { return new Date().toLocaleString(); }
+function resetToSetup() { stopScan(); API_KEY=''; SHEET_ID=''; sheetData=[]; document.getElementById('app').style.display='none'; document.getElementById('setup').style.display='flex'; }
+</script>
+</body>
+</html>
